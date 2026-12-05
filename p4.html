@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P4 · AI试填进行中（群体脉搏版）</title>
+<style>
+:root{
+  --bg:#FAF9F5; --surface:#FFFFFF; --ink:#1F2421; --muted:#5C615E; --rule:#E8E4DB;
+  --accent:#C8161E; --accent-deep:#A01218; --accent-soft:#FBEEEE; --accent-line:#EDC4C6;
+  --ok:#3D6B4F; --ok-bg:#EDF3EE; --ok-line:#CBDCCF;
+  --warn:#9A5B0B; --warn-bg:#FCF1DF; --warn-line:#EFD9AE;
+  --serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  --shadow:0 1px 3px rgba(31,36,33,.06),0 6px 18px rgba(31,36,33,.05);
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.7;padding-bottom:40px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 24px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.brand{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--accent);letter-spacing:.06em}
+.brand small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:12px;margin-left:10px;letter-spacing:0}
+.back{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--rule);border-radius:8px;padding:6px 14px;background:var(--surface)}
+.pagename{font-family:var(--serif);font-size:22px;font-weight:700;margin:4px 0 2px}
+.survey{color:var(--muted);font-size:13px;margin-bottom:16px}
+.survey b{color:var(--ink);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h4{font-family:var(--serif);font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sub{font-weight:400;font-size:12px;color:var(--muted)}
+/* 计数卡三连 */
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.ph{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px;text-align:center}
+.ph .v{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--accent)}
+.ph .v small{font-size:15px;color:var(--muted);font-weight:400}
+.ph .l{font-size:12px;color:var(--muted)}
+/* 实况卡 */
+.live{border-left:3px solid var(--accent)}
+.live-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent-deep);background:var(--accent-soft);border-radius:99px;padding:2px 12px;font-weight:600}
+.live-q{font-size:14px;margin-bottom:6px}
+.live-q b{font-weight:600}
+.think{background:var(--bg);border:1px dashed var(--accent-line);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--muted)}
+.think b{color:var(--ink);font-weight:600}
+.cursor{display:inline-block;width:2px;height:14px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* 样本面板 */
+.grid100{display:grid;grid-template-columns:repeat(25,1fr);gap:6px}
+.cel{aspect-ratio:1;border-radius:6px;background:#E4E1D8;cursor:pointer;transition:transform .15s}
+.cel:hover{transform:scale(1.18)}
+.cel.d{background:var(--ok-bg);border:1px solid var(--ok-line)}
+.cel.a{background:var(--accent);animation:beat 1s var(--ease) infinite}
+.cel.a.s2{animation-delay:.25s}
+.cel.a.s3{animation-delay:.5s}
+@keyframes beat{0%{transform:scale(.85);opacity:.55}40%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:.85}}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* 人物卡 */
+.persona{margin-top:14px;border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg);font-size:13px;display:none}
+.persona.show{display:block}
+.persona b{font-weight:600}
+.persona .meta{color:var(--muted);font-size:12px;margin:2px 0 8px}
+.persona .link{color:var(--accent);font-weight:600;font-size:12.5px}
+/* 流水 */
+.ticker{overflow:hidden;border-top:1px dashed var(--rule);margin-top:12px;padding-top:9px}
+.tick-row{display:flex;gap:26px;font-size:12px;color:var(--muted);white-space:nowrap;animation:tick 26s linear infinite;width:max-content}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick-row b{color:var(--ok);font-weight:600}
+/* 异常提示 */
+.toast{display:flex;align-items:center;gap:10px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--warn);margin-bottom:16px}
+/* 分题 */
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 18px}
+.qitem{font-size:12px;color:var(--muted)}
+.qitem .qb{height:6px;background:var(--bg);border:1px solid var(--rule);border-radius:99px;margin:4px 0 2px;overflow:hidden}
+.qitem .qb i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width 1.2s var(--ease)}
+.qitem b{color:var(--ink);font-weight:600}
+/* 完成态 */
+.done-strip{display:none;align-items:center;justify-content:space-between;background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:var(--radius);padding:16px 22px;margin-top:16px}
+.done-strip.show{display:flex}
+.done-strip .t{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ok)}
+.done-strip .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.btn{border:none;border-radius:9px;padding:10px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.btn.primary{background:var(--accent);color:#fff}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr}
+  .grid100{grid-template-columns:repeat(10,1fr)}
+  .qgrid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">交我卷<small>AI问卷预调查智能体</small></div>
+    <a class="back" href="#">← 上一步：配额设定</a>
+  </div>
+
+  <div class="pagename">AI试填进行中</div>
+  <div class="survey">正在让 <b>100 位模拟受访者</b> 逐份作答《研究生课程平台满意度问卷》（10 题）——每位受访者按人物档案独立作答，作答过程可随时抽查。</div>
+
+  <div class="toast">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5 15 14H1L8 1.5z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 6.2v3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>
+    第 37 位受访者作答中断，系统已自动重试成功——不影响整体进度。
+  </div>
+
+  <div class="hero">
+    <div class="ph"><div class="v" id="h-done">68<small> / 100</small></div><div class="l">已完成作答</div></div>
+    <div class="ph"><div class="v" id="h-live">4</div><div class="l">正在作答</div></div>
+    <div class="ph"><div class="v">2<small> 分钟</small></div><div class="l">预计剩余时间</div></div>
+  </div>
+
+  <div class="card live">
+    <h4>当前作答实况 <span class="sub">AI 正在模拟真人逐份作答——这与直接把问卷丢给大模型不同：每位受访者会带着自己的身份和想法作答</span></h4>
+    <div class="live-head">
+      <span class="chip" id="lv-chip">女性 · 研一 · 人文社科</span>
+      <span style="font-size:12.5px;color:var(--muted)" id="lv-who">受访者 #69 · 正在回答 Q10（共 10 题）</span>
+    </div>
+    <div class="live-q"><b>Q10.</b> 作业量的合理性以及批改反馈的及时性是否让你满意？</div>
+    <div class="think"><b>出声思考</b>　<span id="lv-type"></span><span class="cursor"></span></div>
+  </div>
+
+  <div class="card">
+    <h4>样本面板 <span class="sub">每个格子是一位受访者 · 呼吸中的红色格子正在作答 · 已完成的格子可以点开</span></h4>
+    <div class="grid100" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:#E4E1D8"></i>等待作答</span>
+      <span><i style="background:var(--accent)"></i>正在作答（呼吸）</span>
+      <span><i style="background:var(--ok-bg);border:1px solid var(--ok-line)"></i>已完成 · 点击查看这位受访者的档案与作答</span>
+    </div>
+    <div class="persona" id="persona">
+      <b id="ps-name">受访者 #17</b>　<span class="meta" id="ps-meta">男性 · 研三 · 医学/生命科学 · 规培中，忙毕业论文　｜　配额归属：硕士 · 理医 · 男性</span><br>
+      <span id="ps-q">Q10 作答：「一般」——「作业量倒是不算多，但反馈真的慢，我等了两个星期才知道成绩，有点无语。」</span><br>
+      <span class="link">查看完整档案与全部 10 题作答（含每题出声思考）→</span>
+    </div>
+    <div class="ticker"><div class="tick-row" id="tick"></div></div>
+  </div>
+
+  <div class="card">
+    <h4>分题推进 <span class="sub">每题已作答份数</span></h4>
+    <div class="qgrid" id="qgrid"></div>
+    <div class="note">提示：出声思考是作答的附带产物——受访者边答边说，是诊断报告里每条结论的证据来源。</div>
+  </div>
+
+  <div class="done-strip" id="done">
+    <div><div class="t">100 位受访者全部作答完成，诊断报告已生成</div><div class="s">逐题给出：发现的缺陷、证据（作答分布与出声思考摘录）、改写建议。</div></div>
+    <button class="btn primary">查看诊断报告 →</button>
+  </div>
+</div>
+
+<script>
+var done = 68, live = 4, total = 100, nextId = done + 1;
+var liveIds = [69, 70, 71, 72];
+
+/* 样本面板 */
+var g = document.getElementById('grid'), hh = '';
+for (var i = 1; i <= total; i++) {
+  var cls = i <= done ? 'cel d' : 'cel';
+  hh += '<div class="' + cls + '" id="c' + i + '" title="受访者 #' + i + '"></div>';
+}
+g.innerHTML = hh;
+liveIds.forEach(function(n){ var el = document.getElementById('c' + n); if (el) el.className = 'cel a'; });
+
+/* 人物档案（演示数据循环） */
+var people = [
+  {id:17, meta:'男性 · 研三 · 医学/生命科学 · 规培中，忙毕业论文', q:'Q10 作答：「一般」——「作业量倒是不算多，但反馈真的慢，我等了两个星期才知道成绩，有点无语。」'},
+  {id:29, meta:'女性 · 研一 · 人文社科 · 田野调查中，刚入学正在适应', q:'Q10 作答：「一般」——「作业量感觉有点大，反馈倒是挺及时的，两个加起来就给个中间分吧。」'},
+  {id:0,  meta:'男性 · 研一 · 人文社科 · 本学期选了 2 门通识课', q:'Q1 作答：「硬选了本科年级」——「这题选项怎么都是本科年级啊，我是研究生啊，只能硬选一个了。」（此吐槽本身暴露了 Q1 的选项缺陷）'}
+];
+document.getElementById('grid').addEventListener('click', function(e){
+  var el = e.target;
+  if (!el.classList.contains('d')) return;
+  var n = parseInt(el.id.slice(1), 10);
+  var ps = people[n % 3];
+  document.getElementById('ps-name').textContent = '受访者 #' + String(ps.id).padStart(2, '0') + '（你点击了 #' + n + '）';
+  document.getElementById('ps-meta').textContent = ps.meta + '　｜　配额属性见完整档案';
+  document.getElementById('ps-q').textContent = ps.q;
+  var pc = document.getElementById('persona');
+  pc.classList.remove('show'); void pc.offsetWidth; pc.classList.add('show');
+});
+
+/* 完成流水 */
+var tick = document.getElementById('tick'), th = '';
+for (var j = 0; j < 12; j++) { th += '<span>✔ 受访者 #' + (60 - j) + ' 已完成作答　·　</span>'; }
+tick.innerHTML = th + th;
+
+/* 分题 */
+var qs = [['Q1 年级',100],['Q2 修读门数',100],['Q3 总体满意度',100],['Q4 前沿性与实用性',100],['Q5 考核方式',96],['Q6 推荐意愿',88],['Q7 平台便捷与稳定',84],['Q8 选课考虑因素',80],['Q9 教师教学评价',76],['Q10 作业量与批改反馈',68]];
+document.getElementById('qgrid').innerHTML = qs.map(function(q){
+  return '<div class="qitem"><b>' + q[0] + '</b><div class="qb"><i style="width:' + q[1] + '%"></i></div>' + q[1] + ' 份</div>';
+}).join('');
+
+/* 当前作答实况：打字机轮换 */
+var show = [
+  {chip:'女性 · 研一 · 人文社科', who:'受访者 #69 · 正在回答 Q10（共 10 题）',
+   think:'作业量倒是不算多，但反馈真的慢，我等了两个星期才知道成绩……可这题把两件事捆在一起问，我到底按哪个打分。'},
+  {chip:'男性 · 研三 · 医学/生命科学', who:'受访者 #70 · 正在回答 Q7（共 10 题）',
+   think:'选课系统有点老，动不动就卡……等等，这题把「好用」和「稳不稳定」放一起问了，我用起来方便但它老卡，怎么选。'},
+  {chip:'女性 · 博士 · 理工', who:'受访者 #71 · 正在回答 Q4（共 10 题）',
+   think:'前沿性还行，有几个专题讲了最新方法；实用性一般，离我的课题有点远——又是一道两件事并成一题的。'}
+];
+var si = 0;
+function setLive(s){
+  document.getElementById('lv-chip').textContent = s.chip;
+  document.getElementById('lv-who').textContent = s.who;
+  document.getElementById('lv-type').textContent = '';
+}
+function type(s){
+  var t = s.think, i = 0, el = document.getElementById('lv-type');
+  var iv = setInterval(function(){
+    el.textContent = t.slice(0, ++i);
+    if (i >= t.length){ clearInterval(iv); setTimeout(function(){ si = (si+1)%show.length; setLive(show[si]); type(show[si]); }, 1800); }
+  }, 55);
+}
+setLive(show[0]); type(show[0]);
+
+/* 群体脉搏：每 2.4 秒完成一位 */
+setInterval(function(){
+  if (done >= total) { document.getElementById('done').classList.add('show'); return; }
+  var n = liveIds.shift();
+  var el = document.getElementById('c' + n);
+  if (el) el.className = 'cel d';
+  done++; liveIds.push(nextId++);
+  document.getElementById('h-done').innerHTML = done + '<small> / 100</small>';
+  var item = document.createElement('span');
+  item.innerHTML = '✔ 受访者 #' + n + ' 已完成作答　·　';
+  tick.insertBefore(item, tick.firstChild);
+  if (done >= total) document.getElementById('done').classList.add('show');
+}, 2400);
+</script>
+</body>
+</html>
