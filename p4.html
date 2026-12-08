@@ -50,7 +50,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 .ava-pages{transition:transform .35s var(--ease)}
 .ava-grid{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:repeat(25,minmax(0,1fr));grid-auto-rows:min-content;align-items:start;gap:6px}
 .pager{display:none;align-items:center;gap:8px;justify-content:center;margin-top:12px}
-.pg-dot{width:8px;height:8px;border-radius:50%;background:#E4E1D8;transition:background .2s}
+.pg-dot{width:8px;height:8px;border-radius:50%;background:#E4E1D8;transition:background .2s;cursor:pointer}
 .pg-dot.on{background:var(--accent)}
 .pg-arrow{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--surface);border:1px solid var(--rule);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s,border-color .2s;z-index:2;padding:0}
 .pg-arrow:hover{border-color:var(--accent);color:var(--accent)}
@@ -160,7 +160,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 </div>
 
 <script>
-var done = 68, total = 200, nextId = 73;
+var done = 68, total = 200, nextId = 73, tick = 0;
 var liveIds = [69, 70, 71, 72];
 /* DiceBear Pixel Art 图标：未作答=灰度（CSS filter）· 已作答=点亮彩色 */
 var PEEPS = 12;
@@ -189,6 +189,9 @@ function initPager(tp) {
   for (var d = 0; d < tp; d++) dots += '<span class="pg-dot' + (d === 0 ? ' on' : '') + '"></span>';
   pager.innerHTML = dots + '<span class="pg-txt" id="pg-txt">第 1 / ' + tp + ' 页</span>';
   pager.style.display = 'flex';
+  pager.querySelectorAll('.pg-dot').forEach(function (el, idx) {
+    el.addEventListener('click', function () { go(idx); });
+  });
   var cur = 0;
   function go(p) {
     cur = Math.max(0, Math.min(tp - 1, p));
@@ -222,11 +225,25 @@ document.getElementById('grid').addEventListener('click', function(e){
   pc.classList.remove('show'); void pc.offsetWidth; pc.classList.add('show');
 });
 
-/* 分题 */
-var qs = [['Q1 年级',200],['Q2 修读门数',200],['Q3 总体满意度',200],['Q4 前沿性与实用性',200],['Q5 考核方式',192],['Q6 推荐意愿',176],['Q7 平台便捷与稳定',168],['Q8 选课考虑因素',160],['Q9 教师教学评价',152],['Q10 作业量与批改反馈',68]];
-document.getElementById('qgrid').innerHTML = qs.map(function(q){
-  return '<div class="qitem"><b>' + q[0] + '</b><div class="qb"><i style="width:' + q[1] + '%"></i></div>' + q[1] + ' 份</div>';
-}).join('');
+/* 分题推进：随 agent 作答实时增长（Q10=已完成人数，其余按在答前沿逐拍递增） */
+var qDefs = ['Q1 年级','Q2 修读门数','Q3 总体满意度','Q4 前沿性与实用性','Q5 考核方式','Q6 推荐意愿','Q7 平台便捷与稳定','Q8 选课考虑因素','Q9 教师教学评价','Q10 作业量与批改反馈'];
+var qCounts = [200,200,200,200,192,176,168,160,152,68];
+var qEls = [];
+(function buildQ(){
+  var g = document.getElementById('qgrid'), hh = '';
+  qDefs.forEach(function(name, i){
+    hh += '<div class="qitem"><b>' + name + '</b><div class="qb"><i id="qb' + i + '"></i></div><span id="qn' + i + '"></span></div>';
+  });
+  g.innerHTML = hh;
+  for (var i = 0; i < qDefs.length; i++) qEls.push({ bar: document.getElementById('qb' + i), num: document.getElementById('qn' + i) });
+  updateQ();
+})();
+function updateQ(){
+  qCounts.forEach(function(c, i){
+    qEls[i].bar.style.width = Math.min(100, c / total * 100) + '%';
+    qEls[i].num.textContent = c + ' 份';
+  });
+}
 
 /* 当前作答实况：打字机轮换 */
 var show = [
@@ -263,6 +280,14 @@ setInterval(function(){
   if (ne) { ne.classList.remove('p'); ne.classList.add('doing'); }
   document.getElementById('h-done').innerHTML = done + '<small> / ' + total + '</small>';
   document.getElementById('h-live').textContent = liveIds.length;
+  tick++;
+  qCounts[9] = done;
+  if (qCounts[8] < total) qCounts[8] += 1;
+  if (tick % 2 === 0 && qCounts[7] < total) qCounts[7] += 1;
+  if (tick % 3 === 0 && qCounts[6] < total) qCounts[6] += 1;
+  if (tick % 4 === 0 && qCounts[5] < total) qCounts[5] += 1;
+  if (tick % 5 === 0 && qCounts[4] < total) qCounts[4] += 1;
+  updateQ();
   if (done >= total) document.getElementById('done').classList.add('show');
 }, 2400);
 </script>
