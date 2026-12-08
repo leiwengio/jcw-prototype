@@ -47,7 +47,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 /* 头像面板：未作答=灰色小队 · 已作答=点亮彩色 */
 .ava-scroll{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .ava-pages{display:flex}
-.ava-grid{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:min-content;align-items:start;gap:16px 10px}
+.ava-grid{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:repeat(25,minmax(0,1fr));grid-auto-rows:min-content;align-items:start;gap:6px}
 .pager{display:none;align-items:center;gap:8px;justify-content:center;margin-top:12px}
 .pg-dot{width:8px;height:8px;border-radius:50%;background:#E4E1D8;transition:background .2s}
 .pg-dot.on{background:var(--accent)}
@@ -87,7 +87,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 .note{font-size:12px;color:var(--muted);margin-top:10px}
 @media (max-width:720px){
   .hero{grid-template-columns:1fr}
-  .ava-grid{grid-template-columns:repeat(8,minmax(0,1fr));flex-basis:auto;flex-grow:1}
+  .ava-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
   .qgrid{grid-template-columns:repeat(2,1fr)}
 }
 </style>
@@ -102,7 +102,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
   </div>
 
   <div class="pagename" style="display:none">AI试填进行中</div>
-  <div class="survey" style="display:none">正在让 <b>120 位模拟受访者</b> 逐份作答《研究生课程平台满意度问卷》（10 题）——每位受访者按人物档案独立作答，作答过程可随时抽查。</div>
+  <div class="survey" style="display:none">正在让 <b>200 位模拟受访者</b> 逐份作答《研究生课程平台满意度问卷》（10 题）——每位受访者按人物档案独立作答，作答过程可随时抽查。</div>
 
   <div class="toast" style="display:none">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5 15 14H1L8 1.5z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 6.2v3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>
@@ -110,7 +110,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
   </div>
 
   <div class="hero">
-    <div class="ph"><div class="v" id="h-done">68<small> / 100</small></div><div class="l">已完成作答</div></div>
+    <div class="ph"><div class="v" id="h-done">68<small> / 200</small></div><div class="l">已完成作答</div></div>
     <div class="ph"><div class="v" id="h-live">4</div><div class="l">正在作答</div></div>
     <div class="ph"><div class="v">2<small> 分钟</small></div><div class="l">预计剩余时间</div></div>
   </div>
@@ -148,13 +148,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
   </div>
 
   <div class="done-strip" id="done">
-    <div><div class="t">120 位受访者全部作答完成，诊断报告已生成</div><div class="s">逐题给出：发现的缺陷、证据（作答分布与出声思考摘录）、改写建议。</div></div>
+    <div><div class="t">200 位受访者全部作答完成，诊断报告已生成</div><div class="s">逐题给出：发现的缺陷、证据（作答分布与出声思考摘录）、改写建议。</div></div>
     <button class="btn primary">查看诊断报告 →</button>
   </div>
 </div>
 
 <script>
-var done = 68, total = 120, nextId = 73;
+var done = 68, total = 200, nextId = 73;
 var liveIds = [69, 70, 71, 72];
 /* DiceBear Pixel Art 图标：未作答=灰度（CSS filter）· 已作答=点亮彩色 */
 var PEEPS = 12;
@@ -211,7 +211,7 @@ document.getElementById('grid').addEventListener('click', function(e){
 });
 
 /* 分题 */
-var qs = [['Q1 年级',120],['Q2 修读门数',120],['Q3 总体满意度',120],['Q4 前沿性与实用性',120],['Q5 考核方式',115],['Q6 推荐意愿',106],['Q7 平台便捷与稳定',101],['Q8 选课考虑因素',96],['Q9 教师教学评价',91],['Q10 作业量与批改反馈',68]];
+var qs = [['Q1 年级',200],['Q2 修读门数',200],['Q3 总体满意度',200],['Q4 前沿性与实用性',200],['Q5 考核方式',192],['Q6 推荐意愿',176],['Q7 平台便捷与稳定',168],['Q8 选课考虑因素',160],['Q9 教师教学评价',152],['Q10 作业量与批改反馈',68]];
 document.getElementById('qgrid').innerHTML = qs.map(function(q){
   return '<div class="qitem"><b>' + q[0] + '</b><div class="qb"><i style="width:' + q[1] + '%"></i></div>' + q[1] + ' 份</div>';
 }).join('');
