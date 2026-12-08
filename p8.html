@@ -66,6 +66,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 /* 证据引用 */
 .evi-quote{background:var(--bg);border-left:3px solid var(--accent-line);border-radius:6px;padding:8px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}
 .evi-quote b{color:var(--ink);font-weight:600;font-size:12px}
+/* 仅看修改后 · 干净终稿视图 */
+.clean-hint{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.clean-hint b{color:var(--ink);font-weight:600}
+.q-cat{font-size:12px;color:var(--muted)}
 /* 吸底操作条 */
 .actionbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -4px 18px rgba(31,36,33,.07);z-index:9}
 .actionbar .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px}
@@ -105,7 +109,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
     <div class="sc"><div class="lab">改写后 · 预估质量分</div><div class="num new">85</div><div class="delta">+13</div><div class="sub">剩余缺陷 2 处（提示档），复测后更新为实测值</div></div>
   </div>
 
-  <div class="toggle"><span class="on">原题对照</span><span>仅看修改后</span></div>
+  <div class="toggle"><span id="tg-diff" class="on" onclick="setMode('diff')">原题对照</span><span id="tg-clean" onclick="setMode('clean')">仅看修改后</span></div>
+
+  <div id="diffView">
 
   <!-- Q1 -->
   <div class="q">
@@ -150,6 +156,87 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
     <div class="reason"><span class="lab">说明</span><span>这些题目未检出缺陷或仅有提示档建议，保持原样；展开可查看每题的作答分布。</span></div>
   </div>
 
+  </div><!-- /diffView -->
+
+  <div id="cleanView" style="display:none">
+    <div class="clean-hint"><b>修改后终稿</b> · 原 10 题，其中 3 处一拆二，现共 13 小题——本视图与「导出修改后问卷（Word）」内容一致，可从头通读。</div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q1</span><span class="badge changed">已改写</span><span class="q-cat">受访者属性题 · 配额维度</span></div>
+      <div class="stem">您的年级是？</div>
+      <div class="opts">□大一 □大二 □大三 □大四 □硕士研究生 □博士研究生</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q2</span><span class="badge same">未修改</span><span class="q-cat">受访者属性题 · 配额维度</span></div>
+      <div class="stem">本学期您共修读了几门研究生课程？</div>
+      <div class="opts">□1 门 □2 门 □3 门 □4 门及以上</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q3</span><span class="badge same">未修改</span><span class="q-cat">量表题</span></div>
+      <div class="stem">总体而言，您对本学期研究生课程的满意度如何？</div>
+      <div class="opts">□非常不满意 □不满意 □一般 □满意 □非常满意</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q4a</span><span class="badge changed">已改写 · 一拆二</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对本课程内容前沿性的评价？</div>
+      <div class="opts">□非常不满意 □不满意 □一般 □满意 □非常满意</div>
+    </div>
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q4b</span><span class="badge changed">已改写 · 一拆二</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对本课程内容实用性的评价？</div>
+      <div class="opts">□非常不满意 □不满意 □一般 □满意 □非常满意</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q5</span><span class="badge same">未修改</span><span class="q-cat">单选题</span></div>
+      <div class="stem">您更偏好的课程考核方式是？</div>
+      <div class="opts">□闭卷考试 □课程论文 □课堂展示 □平时作业 □其他</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q6</span><span class="badge same">未修改</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您向同学推荐本课程的可能性有多大？</div>
+      <div class="opts">□非常不可能 □不太可能 □一般 □比较可能 □非常可能</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q7a</span><span class="badge changed">已改写 · 一拆二</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对课程平台使用便捷性的评价？</div>
+      <div class="opts">□非常不满意 □不满意 □一般 □满意 □非常满意</div>
+    </div>
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q7b</span><span class="badge changed">已改写 · 一拆二</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对课程平台运行稳定性的评价？</div>
+      <div class="opts">□非常不满意 □不满意 □一般 □满意 □非常满意</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q8</span><span class="badge same">未修改</span><span class="q-cat">多选题</span></div>
+      <div class="stem">您在选课时主要考虑哪些因素？（可多选）</div>
+      <div class="opts">□内容前沿性 □内容实用性 □教师口碑 □时间安排 □考核难度 □学分要求</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q9</span><span class="badge same">未修改</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对任课教师教学水平的评价？</div>
+      <div class="opts">□非常不满意 □不满意 □一般 □满意 □非常满意</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q10a</span><span class="badge changed">已改写 · 一拆二</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对课程作业量合理性的评价？</div>
+      <div class="opts">□非常不合理 □不太合理 □一般 □比较合理 □非常合理</div>
+    </div>
+    <div class="q">
+      <div class="q-head"><span class="q-no">Q10b</span><span class="badge changed">已改写 · 一拆二</span><span class="q-cat">量表题</span></div>
+      <div class="stem">您对作业批改反馈及时性的评价？</div>
+      <div class="opts">□非常不及时 □不太及时 □一般 □比较及时 □非常及时</div>
+    </div>
+  </div><!-- /cleanView -->
+
   <div class="actionbar">
     <div class="in">
       <span class="hint">确认无误后，可将修改后问卷用于正式发放；复测使用同一批 100 位受访者。</span>
@@ -161,5 +248,15 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
     </div>
   </div>
 </div>
+<script>
+/* 视图切换：原题对照（审阅改动）/ 仅看修改后（通读终稿） */
+function setMode(m){
+  document.getElementById('diffView').style.display = (m === 'diff') ? '' : 'none';
+  document.getElementById('cleanView').style.display = (m === 'clean') ? '' : 'none';
+  document.getElementById('tg-diff').classList.toggle('on', m === 'diff');
+  document.getElementById('tg-clean').classList.toggle('on', m === 'clean');
+  window.scrollTo({top: 0});
+}
+</script>
 </body>
 </html>
